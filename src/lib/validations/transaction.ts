@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-export const transactionSchema = z.object({
+export const expenseSchema = z.object({
+  label: z.string().trim().min(2).max(120),
   amount: z.coerce.number().positive(),
   date: z.coerce.date(),
-  categoryId: z.string().min(1),
-  description: z.string().trim().max(160).optional(),
+  spendingGroupId: z.string().optional(),
 });
-
-export type TransactionInput = z.infer<typeof transactionSchema>;

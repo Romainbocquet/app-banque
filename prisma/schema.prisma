@@ -8,94 +8,72 @@ datasource db {
 }
 
 model User {
-  id           String        @id
-  email        String        @unique
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  categories   Category[]
-  transactions Transaction[]
-  budgets      Budget[]
-  assets       Asset[]
+  id                String             @id
+  email             String             @unique
+  firstName         String?
+  lastName          String?
+  imageUrl          String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  recurringIncomes  RecurringIncome[]
+  recurringExpenses RecurringExpense[]
+  spendingGroups    SpendingGroup[]
+  expenses          Expense[]
 }
 
-model Category {
-  id            String        @id @default(cuid())
-  userId        String
-  name          String
-  type          CategoryType
-  monthlyBudget Decimal       @db.Decimal(12, 2)
-  color         String
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions  Transaction[]
-  budgets       Budget[]
+model RecurringIncome {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String
+  amount    Decimal  @db.Decimal(12, 2)
+  icon      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([userId, type])
 }
 
-model Transaction {
-  id          String   @id @default(cuid())
-  userId      String
-  amount      Decimal  @db.Decimal(12, 2)
-  date        DateTime
-  categoryId  String
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+model RecurringExpense {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String
+  amount    Decimal  @db.Decimal(12, 2)
+  icon      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SpendingGroup {
+  id            String    @id @default(cuid())
+  userId        String
+  label         String
+  plannedAmount Decimal   @db.Decimal(12, 2)
+  icon          String
+  color         String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses      Expense[]
+
+  @@index([userId])
+}
+
+model Expense {
+  id              String         @id @default(cuid())
+  userId          String
+  spendingGroupId String?
+  label           String
+  amount          Decimal        @db.Decimal(12, 2)
+  date            DateTime
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spendingGroup   SpendingGroup? @relation(fields: [spendingGroupId], references: [id], onDelete: SetNull)
 
   @@index([userId, date])
-  @@index([userId, categoryId])
-}
-
-model Budget {
-  id         String   @id @default(cuid())
-  userId     String
-  categoryId String
-  month      DateTime
-  planned    Decimal  @db.Decimal(12, 2)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, categoryId, month])
-  @@index([userId, month])
-}
-
-model Asset {
-  id                  String    @id @default(cuid())
-  userId              String
-  name                String
-  type                AssetType
-  currentValue        Decimal   @db.Decimal(14, 2)
-  debtValue           Decimal   @default(0) @db.Decimal(14, 2)
-  monthlyContribution Decimal   @default(0) @db.Decimal(12, 2)
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
-enum CategoryType {
-  FIXE
-  VARIABLE
-  EPARGNE
-  PROJET
-  REVENU
-}
-
-enum AssetType {
-  REAL_ESTATE
-  LIFE_INSURANCE
-  SAVINGS_ACCOUNT
-  PEL
-  BROKERAGE
-  PEA
-  CASH
-  OTHER
+  @@index([userId, spendingGroupId])
 }

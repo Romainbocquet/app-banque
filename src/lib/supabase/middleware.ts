@@ -41,10 +41,11 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/signup");
   const isPrivateRoute =
     request.nextUrl.pathname.startsWith("/dashboard") ||
-    request.nextUrl.pathname.startsWith("/transactions") ||
-    request.nextUrl.pathname.startsWith("/budget") ||
-    request.nextUrl.pathname.startsWith("/patrimoine") ||
-    request.nextUrl.pathname.startsWith("/settings");
+    request.nextUrl.pathname.startsWith("/profile") ||
+    request.nextUrl.pathname.startsWith("/revenus") ||
+    request.nextUrl.pathname.startsWith("/charges") ||
+    request.nextUrl.pathname.startsWith("/groupes") ||
+    request.nextUrl.pathname.startsWith("/expenses");
 
   if (!user && isPrivateRoute) {
     const redirectUrl = request.nextUrl.clone();

@@ -3,7 +3,6 @@ import "dotenv/config";
 import { prisma } from "../src/lib/prisma";
 
 const userId = "seed-user-mon-budget";
-const month = new Date("2026-07-01T00:00:00.000Z");
 
 async function main() {
   await prisma.user.upsert({
@@ -12,98 +11,66 @@ async function main() {
     create: {
       id: userId,
       email: "demo@mon-budget.local",
+      firstName: "Demo",
+      lastName: "Budget",
     },
   });
 
-  const categories = [
-    ["Salaire", "REVENU", 2300, "#176B5B"],
-    ["Credit immobilier", "FIXE", 714, "#8A4FFF"],
-    ["Telephone Internet", "FIXE", 35, "#2F80ED"],
-    ["Electricite", "FIXE", 60, "#F2994A"],
-    ["Copropriete", "FIXE", 83, "#9B51E0"],
-    ["Velib", "FIXE", 20, "#27AE60"],
-    ["Transport", "FIXE", 45, "#56CCF2"],
-    ["Courses", "VARIABLE", 350, "#EB5757"],
-    ["Restaurants", "VARIABLE", 250, "#F2C94C"],
-    ["Sorties", "VARIABLE", 120, "#BB6BD9"],
-    ["Loisirs", "VARIABLE", 100, "#219653"],
-    ["Shopping", "VARIABLE", 150, "#F06449"],
-    ["Assurance vie", "EPARGNE", 300, "#0E7C7B"],
-    ["PEL", "EPARGNE", 50, "#3D5A80"],
-    ["Vacances", "PROJET", 100, "#F0B429"],
-    ["Travaux", "PROJET", 100, "#6C757D"],
-    ["Gros achats", "PROJET", 100, "#264653"],
+  const incomes = [
+    ["💼", "Revenu CDI", 2300],
+    ["🏠", "Loyer Bagneux", 400],
   ] as const;
 
-  for (const [name, type, monthlyBudget, color] of categories) {
-    const category = await prisma.category.upsert({
-      where: {
-        id: `${userId}-${name.toLowerCase().replaceAll(" ", "-")}`,
-      },
-      update: { name, type, monthlyBudget, color },
-      create: {
-        id: `${userId}-${name.toLowerCase().replaceAll(" ", "-")}`,
-        userId,
-        name,
-        type,
-        monthlyBudget,
-        color,
-      },
+  for (const [icon, label, amount] of incomes) {
+    const exists = await prisma.recurringIncome.findFirst({
+      where: { userId, label },
     });
 
-    if (type !== "REVENU") {
-      await prisma.budget.upsert({
-        where: {
-          userId_categoryId_month: {
-            userId,
-            categoryId: category.id,
-            month,
-          },
-        },
-        update: { planned: monthlyBudget },
-        create: {
-          userId,
-          categoryId: category.id,
-          month,
-          planned: monthlyBudget,
-        },
+    if (!exists) {
+      await prisma.recurringIncome.create({
+        data: { userId, icon, label, amount },
       });
     }
   }
 
-  await prisma.asset.createMany({
-    data: [
-      {
-        userId,
-        name: "Appartement",
-        type: "REAL_ESTATE",
-        currentValue: 280000,
-        debtValue: 165000,
-        monthlyContribution: 714,
-      },
-      {
-        userId,
-        name: "Assurance vie",
-        type: "LIFE_INSURANCE",
-        currentValue: 12500,
-        monthlyContribution: 300,
-      },
-      {
-        userId,
-        name: "PEL",
-        type: "PEL",
-        currentValue: 4200,
-        monthlyContribution: 50,
-      },
-      {
-        userId,
-        name: "Livret A",
-        type: "SAVINGS_ACCOUNT",
-        currentValue: 7800,
-      },
-    ],
-    skipDuplicates: true,
-  });
+  const charges = [
+    ["🏡", "Loyer", 714],
+    ["📱", "Internet", 35],
+    ["⚡", "Electricite", 60],
+    ["🚇", "Transport", 45],
+    ["💰", "Epargne", 350],
+  ] as const;
+
+  for (const [icon, label, amount] of charges) {
+    const exists = await prisma.recurringExpense.findFirst({
+      where: { userId, label },
+    });
+
+    if (!exists) {
+      await prisma.recurringExpense.create({
+        data: { userId, icon, label, amount },
+      });
+    }
+  }
+
+  const groups = [
+    ["🍽️", "Nourriture", 300, "#176B5B"],
+    ["✈️", "Vacances", 150, "#2F80ED"],
+    ["🎮", "Activite et loisir", 120, "#F0B429"],
+    ["🍸", "Sorties", 180, "#EB5757"],
+  ] as const;
+
+  for (const [icon, label, plannedAmount, color] of groups) {
+    const exists = await prisma.spendingGroup.findFirst({
+      where: { userId, label },
+    });
+
+    if (!exists) {
+      await prisma.spendingGroup.create({
+        data: { userId, icon, label, plannedAmount, color },
+      });
+    }
+  }
 }
 
 main()

@@ -1,13 +1,13 @@
 export type MonthlySummary = {
   income: number;
-  fixedCharges: number;
-  automaticSavings: number;
-  availableBudget: number;
+  recurringExpenses: number;
+  monthlyExpenses: number;
+  remaining: number;
 };
 
 export type BudgetEnvelope = {
-  categoryId: string;
-  name: string;
+  groupId: string;
+  label: string;
   color: string;
   planned: number;
   spent: number;
